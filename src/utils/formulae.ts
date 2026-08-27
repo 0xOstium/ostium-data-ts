@@ -1,6 +1,6 @@
 import { BigNumber } from '@ethersproject/bignumber'
 import { parseUnits } from 'ethers'
-import { PRECISION_18, PRECISION_12, PRECISION_2, PRECISION_6, LIQ_MARGIN_P, MAX_PROFIT_P, MIN_LOSS_P, MAX_PRICE_IMPACT_P, PRECISION_16, MAX_UINT256, MAX_LOCK_DURATION } from './const';
+import { PRECISION_18, PRECISION_12, PRECISION_2, PRECISION_6, LIQ_MARGIN_P, MAX_PROFIT_P, MIN_LOSS_P, PRECISION_16, MAX_UINT256, MAX_LOCK_DURATION } from './const';
 
 export function GetCollateralInputFromNotional(
   notional: string,
@@ -428,8 +428,6 @@ export function GetPriceImpact(
     .mul(PRECISION_18)
     .div(medianPriceBN)
     .mul(100)
-
-  priceImpactP = priceImpactP.gt(MAX_PRICE_IMPACT_P) ? priceImpactP : MAX_PRICE_IMPACT_P.mul(PRECISION_18)
 
   return { priceImpactP: priceImpactP.toString(), priceAfterImpact: aboveSpot ? askPrice : bidPrice }
 }

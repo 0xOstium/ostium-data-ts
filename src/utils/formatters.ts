@@ -1,22 +1,42 @@
 import { BigNumber } from '@ethersproject/bignumber';
-import { PRECISION_18, PRECISION_6, PRECISION_2 } from './const';
+import type { LimitOrder, Order, Pair, Trade } from './types';
 
 export function normalize(value: string | null | undefined, decimals: number): number {
-    if (!value) return 0;
-    const precision = BigNumber.from(10).pow(decimals);
-    return parseFloat(BigNumber.from(value).div(precision).toString());
+    if (value === null || value === undefined || value === '') return 0;
+    if (!Number.isInteger(decimals) || decimals < 0) {
+        throw new RangeError('decimals must be a non-negative integer');
+    }
+
+    const raw = BigNumber.from(value);
+    const scale = BigNumber.from(10).pow(decimals);
+    const absolute = raw.isNegative() ? raw.mul(-1) : raw;
+    const integerPart = absolute.div(scale).toString();
+    const fractionalPart = absolute
+        .mod(scale)
+        .toString()
+        .padStart(decimals, '0')
+        .replace(/0+$/, '');
+    const decimalValue = `${raw.isNegative() ? '-' : ''}${integerPart}${fractionalPart ? `.${fractionalPart}` : ''}`;
+    const normalized = Number(decimalValue);
+
+    if (!Number.isFinite(normalized)) {
+        throw new RangeError('normalized value is outside the JavaScript number range');
+    }
+
+    return normalized;
 }
 
 export function safeDateFromSeconds(timestamp: string | null | undefined): Date | null {
-    if (!timestamp) return null;
-    try {
-        return new Date(parseInt(timestamp) * 1000);
-    } catch {
-        return null;
-    }
+    if (timestamp === null || timestamp === undefined || timestamp === '') return null;
+
+    const seconds = Number(timestamp);
+    if (!Number.isSafeInteger(seconds)) return null;
+
+    const date = new Date(seconds * 1000);
+    return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function mapOrder(order: any) {
+export function mapOrder(order: Order) {
     return {
         id: order.id,
         trader: order.trader,
@@ -54,7 +74,7 @@ export function mapOrder(order: any) {
     };
 }
 
-export function mapLimit(limit: any) {
+export function mapLimit(limit: LimitOrder) {
     return {
         id: limit.id,
         block: Number(limit.block),
@@ -78,7 +98,7 @@ export function mapLimit(limit: any) {
     };
 }
 
-export function mapPosition(pos: any) {
+export function mapPosition(pos: Trade) {
     return {
         id: pos.id,
         isOpen: Boolean(pos.isOpen),
@@ -102,7 +122,7 @@ export function mapPosition(pos: any) {
     };
 }
 
-export function mapPair(pair: any) {
+export function mapPair(pair: Pair) {
     return {
         id: Number(pair.id),
         from: pair.from,
