@@ -1,5 +1,4 @@
-import { GraphQLClient } from 'graphql-request';
-import { gql } from 'graphql-request';
+import { gql, GraphQLClient } from 'graphql-request';
 import type { Pair, Trade, LimitOrder, Order, MetaData } from './types';
 import { SUBGRAPH_URL } from './const';
 
